@@ -40,7 +40,7 @@
     <div><b>My role</b><span>Sole architect, product owner and engineer. I set the governance model, the engineering protocol and every acceptance gate, and I own every merge.</span></div>
     <div><b>Timeframe</b><span>20 July 2026 to present</span></div>
     <div><b>Stack</b><span>Rust, TypeScript and React in a Tauri 2 macOS app; local models plus hosted models</span></div>
-    <div><b>Scale</b><span>310 commits and more than 290 merged pull requests in ten weeks</span></div>
+    <div><b>Scale</b><span>451 merged pull requests from 20 July to 22 November 2026 (310 commits and more than 290 merged pull requests in the first ten weeks)</span></div>
   </div>
 
   <nav class="toc" aria-label="On this page">
@@ -51,6 +51,7 @@
       <li><a href="#architecture">Architecture and decisions</a></li>
       <li><a href="#security">Security and governance</a></li>
       <li><a href="#evidence">Evidence</a></li>
+      <li><a href="#economics">Economics</a></li>
       <li><a href="#learned">What I learned</a></li>
     </ol>
   </nav>
@@ -187,7 +188,27 @@
       <p>Machine names, file locations, identifiers, signing identities and runtime configuration are not published anywhere on this site.</p>
     </div>
 
-    <h2 id="learned"><span class="n">07</span>What I learned</h2>
+    <h2 id="economics"><span class="n">07</span>Economics: what it cost, and what it would have cost</h2>
+    <p>Jarvis keeps its own economics record, and it separates three kinds of number: what I actually paid, what the same usage would have cost at published prices, and a scenario of what conventional development would have taken. Only the first is money. The others are estimates, and they are labelled that way here.</p>
+    <div class="stats">
+      <div class="stat"><b>451</b><span>Merged pull requests, 20 July to 22 November 2026, counted from GitHub (measured)</span></div>
+      <div class="stat"><b>US$516.35</b><span>Actually paid, about A$730, across 8 recorded AI bills, 22 July to 21 November 2026 (measured)</span></div>
+      <div class="stat"><b>6.15</b><span>Developer-years of conventional work, on my own assumptions (scenario)</span></div>
+      <div class="stat"><b>18x</b><span>Calendar compression: 73.8 developer-months of work in 4.1 calendar months (scenario)</span></div>
+      <div class="stat"><b>A$1.6M</b><span>Estimated conventional labour cost of the same work, A$1,623,600, against A$730 actually paid (scenario: cost avoided at most, never cash saved)</span></div>
+    </div>
+    <table class="after-stats">
+      <thead><tr><th>Cost view</th><th>Amount</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td>Actually paid</td><td>US$516.35</td><td>Measured: 8 recorded bills from Anthropic and OpenAI. The billing record has five gaps, so this is the recorded total, not an audited one.</td></tr>
+        <tr><td>Same usage at published API rates</td><td>US$12,893.13</td><td>Estimate: measured usage, 3 August to 18 November 2026, priced at list rates. Nobody was billed this. What I paid is 96.0% below it.</td></tr>
+        <tr><td>Same usage on a single frontier model</td><td>US$25,734.94</td><td>Hypothetical: every request priced as if it had run on one frontier model.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>How the scenario is built.</strong> 451 merged pull requests at an assumed 24 hours of conventional effort each is 10,824 hours, or 6.15 developer-years at 1,760 productive hours a year. The 18x figure is calendar compression against one conventional developer, not productivity per hour. Against an estimated A$1,623,600 of conventional labour, the recorded A$730 is 99.9% lower. Every one of those comparisons is cost avoided at most, never cash saved.</p>
+    <p><strong>Where these numbers come from.</strong> Jarvis is my personal AI laboratory, built outside work hours, so every figure here is from my own build and my own bills. None of it is employer work or employer data.</p>
+
+    <h2 id="learned"><span class="n">08</span>What I learned</h2>
     <ul>
       <li><strong>The gap is usually a missing caller, not a missing component.</strong> Before the lifecycle worked end to end, every component already existed and was tested. None was reachable from anything a person could run. The first assertion in its test suite is simply that it can be reached.</li>
       <li><strong>Fail-closed refusals are cheap defect discovery.</strong> Four refused runs found six real defects without doing any harm.</li>

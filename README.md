@@ -44,6 +44,7 @@ flowchart LR
 
 - **Result:** on 23 September 2026 a candidate from Jarvis's own discovery run was approved, signed, built in a sandbox, independently re-tested and merged by me through a draft pull request. It took five signed attempts: the first four each stopped safely on at least one host defect, and none on the governance model. The contract for that run was hand-written; a single run from a typed request to a merged change is the acceptance test in progress.
 - **Scale:** 310 commits and more than 290 merged pull requests in ten weeks, over 6,000 automated tests, and about 350,000 lines of Rust and TypeScript (including tests).
+- **Economics:** 451 merged pull requests from 20 July to 22 November 2026 for US$516.35 (about A$730) in recorded AI bills. On my own scenario that is about 6.15 developer-years of conventional work in 4.1 calendar months, an estimated **A$1.6M** of conventional labour (cost avoided at most, never cash saved). Built in my personal AI laboratory, outside work hours. [The full breakdown, with every estimate labelled.](case-studies/jarvis.md#7-economics-what-it-cost-and-what-it-would-have-cost)
 
 ### 2. [Airlock: reversible, privacy-preserving inference](case-studies/airlock.md)
 
@@ -91,6 +92,7 @@ An on-device model proposes Microsoft Purview sensitivity labels, policy decides
 ## Background
 
 - Product ownership of Microsoft 365, Microsoft 365 Copilot and ChatGPT Enterprise in a large enterprise, including rollout, governance, adoption and value realisation.
+- AI-first in my day job: with Microsoft 365 Copilot Cowork, while it was in Frontier, I hand research off to run overnight and triage it each morning. Green ships after a quick look, yellow gets 10 to 15 minutes of tweaking, and red gets a rewritten prompt for the next night. Back-tested through Microsoft Graph over a full financial year of my completed work against my own pre-AI baseline: nine times that baseline, or two years of output in 53 active days.
 - Microsoft Purview information protection: sensitivity labels, data loss prevention, sensitive information types and retention.
 - MBA, Melbourne Business School. Microsoft certifications including SC-401, SC-900, AZ-900 and PL-900. ICAgile Certified Professional.
 

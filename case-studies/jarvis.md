@@ -9,7 +9,7 @@
 | **My role** | Sole architect, product owner and engineer. I set the governance model, the engineering protocol and every acceptance gate, and I own every merge. |
 | **Timeframe** | 20 July 2026 to present |
 | **Stack** | Rust, TypeScript and React in a Tauri 2 macOS app; local models plus hosted models |
-| **Scale** | 310 commits and more than 290 merged pull requests in ten weeks; over 6,000 automated tests; about 350,000 lines of Rust and TypeScript including tests |
+| **Scale** | 451 merged pull requests from 20 July to 22 November 2026 (310 commits and more than 290 merged pull requests in the first ten weeks); over 6,000 automated tests; about 350,000 lines of Rust and TypeScript including tests |
 
 Designed web version: [bp2professional.github.io/ai-engineering-portfolio/work/jarvis/](https://bp2professional.github.io/ai-engineering-portfolio/work/jarvis/)
 
@@ -97,7 +97,23 @@ It took **five signed attempts**. Each of the first four stopped safely on at le
 > 🔒 **SECURITY REDACTION: IMPLEMENTATION DETAIL INTENTIONALLY WITHHELD**
 > Screenshots of the working application are not published. They show internal component names and runtime status, which describe the system's internals and add nothing a reader needs.
 
-## 7. What I learned
+## 7. Economics: what it cost, and what it would have cost
+
+Jarvis keeps its own economics record, and it separates three kinds of number: what I actually paid, what the same usage would have cost at published prices, and a scenario of what conventional development would have taken. Only the first is money. The others are estimates, and they are labelled that way here.
+
+| Measure | Figure | Status |
+| --- | --- | --- |
+| Merged pull requests, 20 July to 22 November 2026 | **451** | Measured, counted from GitHub |
+| Actually paid, 8 recorded AI bills (Anthropic, OpenAI), 22 July to 21 November 2026 | **US$516.35** (about A$730) | Measured. The billing record has five gaps, so this is the recorded total, not an audited one |
+| Same usage at published API rates, 3 August to 18 November 2026 | US$12,893.13 | Estimate. Nobody was billed this; what I paid is 96.0% below it |
+| Same usage on a single frontier model | US$25,734.94 | Hypothetical |
+| Conventional development equivalent | **6.15 developer-years** | Scenario: 451 pull requests at 24 hours each is 10,824 hours, at 1,760 productive hours a year |
+| Calendar compression | **18x** | Scenario: 73.8 developer-months of work in 4.1 calendar months, against one conventional developer, not productivity per hour |
+| Estimated conventional labour cost | **A$1.6M** (A$1,623,600) against A$730 actually paid, 99.9% lower | Scenario. Cost avoided at most, never cash saved |
+
+**Where these numbers come from.** Jarvis is my personal AI laboratory, built outside work hours, so every figure here is from my own build and my own bills. None of it is employer work or employer data.
+
+## 8. What I learned
 
 - **The gap is usually a missing caller, not a missing component.** Before the lifecycle worked end to end, every component already existed and was tested, but none was reachable from anything a person could run.
 - **Fail-closed refusals are cheap defect discovery.** Four refused runs found six real defects without doing harm.
