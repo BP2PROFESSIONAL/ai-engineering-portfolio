@@ -62,6 +62,15 @@ An on-device model proposes Microsoft Purview sensitivity labels, policy decides
 
 - **Result:** label coverage went from **56.59% to 99.22%** on a live developer tenant. **55 of 55** writes were verified by read-back, **zero bytes** of document content went to external AI, and the 55 metered writes cost about **US$0.10**.
 
+### 4. [Post-quantum cryptography for AI agent approvals](case-studies/post-quantum-cryptography.md)
+
+`✅ VERIFIED ON THE INSTALLED BUILD` · Selected workflows, not the whole platform
+
+On Jarvis, ML-DSA-65 digital signatures (NIST FIPS 204) from a hardware key now authorise each agent mission, and hybrid ML-KEM-768 key establishment (NIST FIPS 203, TLS 1.3) is required on the connections that carry long-lived private data.
+
+- **Result:** on 6 December 2026 one mission was approved, verified twice and executed under the new signature on the installed build. **Seven of seven** attacks on that approval were refused: tampering, expiry, replay, a disallowed tool and a classical approval after the cutover among them. The hybrid group was read from live connections, with **79** phone handshakes agreed and **none** served classically.
+- **Limits, stated:** server identity, code signing and third-party clients are still classical. No FIPS validation, ASD ISM compliance or whole-platform protection is claimed.
+
 ### Research and experiments
 
 [Twelve findings](RESEARCH.md), each labelled measured finding, experiment, proposal or hypothesis, and each with its limits. They include a prompt-injection detector that caught **1 of 27** held-out attacks (which is why nothing relies on it), a hybrid retriever that lost to plain vector search, and a small model that stopped abstaining once it was asked what something *is* rather than whether it is *allowed*.
@@ -83,7 +92,7 @@ An on-device model proposes Microsoft Purview sensitivity labels, policy decides
 
 | Path | What it is |
 | --- | --- |
-| [`case-studies/`](case-studies/) | Text editions of the three case studies |
+| [`case-studies/`](case-studies/) | Text editions of the four case studies |
 | [`RESEARCH.md`](RESEARCH.md) | Research findings and experiments |
 | [`DISCLOSURE.md`](DISCLOSURE.md) | The publication model and redaction policy this showcase follows |
 | [`site/`](site/) | Source of the portfolio website: static HTML and CSS, no JavaScript, no third-party requests |

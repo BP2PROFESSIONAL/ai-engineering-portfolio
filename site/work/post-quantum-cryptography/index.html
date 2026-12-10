@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Post-quantum cryptography for AI agent approvals: ML-DSA-65 signatures and hybrid ML-KEM-768 TLS | David Nealon</title>
+<meta name="description" content="Case study: post-quantum cryptography (PQC) on a personal AI agent platform. ML-DSA-65 digital signatures (NIST FIPS 204) authorise agent missions from a hardware key, and hybrid ML-KEM-768 key establishment (NIST FIPS 203) is required on TLS 1.3 connections carrying long-lived private data. Scope, evidence and limits stated.">
+<meta name="author" content="David Nealon">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bp2professional.github.io/ai-engineering-portfolio/work/post-quantum-cryptography/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Post-quantum cryptography for AI agent approvals: ML-DSA-65 signatures and hybrid ML-KEM-768 TLS">
+<meta property="og:description" content="What I built, why I chose that scope, how it was verified on the installed build, and what is still classical.">
+<meta property="og:url" content="https://bp2professional.github.io/ai-engineering-portfolio/work/post-quantum-cryptography/">
+<meta property="article:published_time" content="2026-12-10">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../">David Nealon <span>AI product, governance &amp; engineering</span></a>
+    <nav class="site" aria-label="Main">
+      <ul>
+        <li><a href="../../#work" aria-current="page">Work</a></li>
+        <li><a href="../../research/">Research</a></li>
+        <li><a href="../../disclosure/">Disclosure policy</a></li>
+        <li><a href="../../#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap study">
+  <div class="study-head prose">
+    <p class="eyebrow">Case study 4 of 4</p>
+    <h1>Post-quantum cryptography for AI agent approvals</h1>
+    <p class="lede">On Jarvis, my personal AI agent platform, I replaced the classical signature that authorises an agent mission with an ML-DSA-65 digital signature from a hardware key, and required hybrid ML-KEM-768 key establishment on the connections that carry long-lived private data. This page says exactly which workflows are covered, how each was verified, and what is still classical.</p>
+    <ul class="chips" aria-label="Status">
+      <li class="chip demonstrated">Verified on the installed build</li>
+      <li class="chip">Personal build</li>
+      <li class="chip">Selected workflows, not the whole platform</li>
+    </ul>
+  </div>
+
+  <div class="facts">
+    <div><b>My role</b><span>Builder and decision-maker. I set the scope and acceptance criteria, chose the algorithms and libraries, generated and rotated the keys, performed the cutover and merged every change.</span></div>
+    <div><b>Timeframe</b><span>5 to 8 December 2026, re-verified 10 December 2026</span></div>
+    <div><b>Standards</b><span>NIST FIPS 204 (ML-DSA), NIST FIPS 203 (ML-KEM), RFC 10024 (hybrid key agreement for TLS 1.3)</span></div>
+    <div><b>Stack</b><span>Apple CryptoKit with a Secure Enclave key and Touch ID; Rust with rustls and aws-lc-rs; Swift; TypeScript; GitHub Actions on a self-hosted runner</span></div>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#role">My role</a></li>
+      <li><a href="#decision">Architecture decision</a></li>
+      <li><a href="#workflow">Implemented workflow</a></li>
+      <li><a href="#verification">Verification</a></li>
+      <li><a href="#remaining">Remaining work</a></li>
+      <li><a href="#standards">Standards</a></li>
+    </ol>
+  </nav>
+
+  <div class="prose">
+    <h2 id="summary"><span class="n">01</span>Summary</h2>
+    <div class="callout">
+      <p><strong>Two controls, kept separate.</strong> A digital signature proves who authorised an AI agent to act and exactly what they approved. Key establishment keeps a connection private. I moved both to post-quantum cryptography (PQC) where Jarvis controls them, and wrote down everywhere it does not.</p>
+    </div>
+    <ul>
+      <li><strong>Digital signatures.</strong> Every agent mission now runs only against an approval signed with ML-DSA-65, the Module-Lattice-Based Digital Signature Algorithm specified in NIST FIPS 204. The key lives in the Mac's Secure Enclave and needs a fingerprint for every signature.</li>
+      <li><strong>Key establishment.</strong> Connections that carry long-lived private data must agree their session keys with the TLS 1.3 hybrid group X25519MLKEM768, which combines classical X25519 with ML-KEM-768, the Module-Lattice-Based Key-Encapsulation Mechanism specified in NIST FIPS 203. If the other side cannot agree it, nothing is sent.</li>
+      <li><strong>Evidence.</strong> One real mission was approved, verified twice and executed under the new signature on the installed build. Seven attacks on the approval were each refused. The hybrid group was read from live connections, not assumed from configuration.</li>
+      <li><strong>Limits.</strong> Server identity, code signing and third-party clients are still classical. No FIPS validation, ASD ISM compliance or whole-platform protection is claimed.</li>
+    </ul>
+
+    <h2 id="problem"><span class="n">02</span>Problem</h2>
+    <p>Someone can copy encrypted traffic today and keep it. If a large enough quantum computer exists later, it could break the classical methods used to set up that connection and read the recording. Nobody knows the date. Traffic that has already been copied cannot be taken back, and upgrading apps, devices and suppliers takes time.</p>
+  </div>
+
+  <ol class="flow" aria-label="Harvest now, decrypt later">
+    <li><b>Copied today</b><span>Encrypted traffic is recorded in transit. Nothing is broken yet.</span></li>
+    <li><b>Kept</b><span>The recording is stored for years at almost no cost.</span></li>
+    <li><b>Read later</b><span>A future quantum computer recovers the session keys from a classical key exchange.</span></li>
+  </ol>
+
+  <div class="prose">
+    <p>That risk falls on data that must stay private for years. On Jarvis that means my own messages, replies built from my private knowledge store, and evidence sent to a hosted model. So key establishment came first: recorded traffic is the part of this risk that already exists today.</p>
+    <p>Signatures are a different risk. A forged signature cannot unlock a recording, but it could authorise something new. On an agent platform the most valuable signature is the one that says <em>a human approved this mission</em>. That approval was a classical Ed25519 signature, so it was the second thing to move.</p>
+
+    <h2 id="role"><span class="n">03</span>My role</h2>
+    <p>I am the sole owner of Jarvis. On this work I was the builder and the decision-maker:</p>
+    <ul>
+      <li><strong>I set the scope.</strong> I wrote the outcome and the acceptance criteria, including the rule that the work stays open, with no readiness claim, while any critical path I control is unprotected.</li>
+      <li><strong>I made the design decisions.</strong> Which algorithms and parameter sets, which libraries, where the signing key lives, how the cutover works, and what counts as evidence. Section 04 lists them.</li>
+      <li><strong>I held the keys.</strong> I generated the signing key, installed its public half, performed the cutover, cancelled a fingerprint prompt on purpose to test the gate, and rotated the key. These steps are built so that software cannot do them for me.</li>
+      <li><strong>I owned every merge.</strong> Seventeen pull requests, each merged by me after its required checks passed.</li>
+    </ul>
+    <p>AI coding agents wrote much of the code and ran the read-only checks, under an engineering protocol I wrote. A separate AI reviewer challenged both main designs before merge and returned "fix before merge" each time. I had every finding fixed with a test before I merged.</p>
+
+    <h2 id="decision"><span class="n">04</span>Architecture decision</h2>
+    <p>The decision was to treat signatures, key establishment, server identity and storage as four separate questions, and to change only the ones that Jarvis controls and that the threat reaches.</p>
+  </div>
+
+  <div class="arch" role="img" aria-label="Architecture: where post-quantum cryptography is applied. Authorisation path: the owner signs a mission approval with an ML-DSA-65 key held in hardware, the host verifies it before execution, a second verifier re-checks it before any credential is released, and the audit ledger is checkpointed with ML-DSA-65 signatures. Transport path: the phone link and the links to hosted providers require the hybrid group X25519MLKEM768 in TLS 1.3. Unchanged: server certificates, code signing, storage encryption and third-party clients.">
+    <div class="row">
+      <div class="zone trusted">
+        <p class="label">Human authority · ML-DSA-65</p>
+        <div class="box"><b>1. Approve and sign</b><span>I review one mission and sign it. The key is in the Secure Enclave and needs my fingerprint each time.</span></div>
+      </div>
+      <div class="zone">
+        <p class="label">Execution boundary</p>
+        <div class="box"><b>2. Verify</b><span>The host checks the signature, scope, tools, expiry and single use. Execute is a separate action.</span></div>
+      </div>
+      <div class="zone">
+        <p class="label">Independent check</p>
+        <div class="box"><b>3. Verify again</b><span>A second verifier re-checks the signature before any credential is released to the agent.</span></div>
+      </div>
+      <div class="zone">
+        <p class="label">Audit · ML-DSA-65</p>
+        <div class="box"><b>4. Checkpoint</b><span>The ledger of those releases is a hash chain, checkpointed with post-quantum signatures.</span></div>
+      </div>
+    </div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="row">
+      <div class="zone">
+        <p class="label">Transport · hybrid ML-KEM-768</p>
+        <div class="box"><b>Phone to desktop</b><span>The desktop app ends the TLS itself and accepts only X25519MLKEM768. A classical-only client is refused before a request is read.</span></div>
+      </div>
+      <div class="zone">
+        <p class="label">Transport · hybrid ML-KEM-768</p>
+        <div class="box"><b>Desktop to hosted providers</b><span>My client offers only X25519MLKEM768. A provider that cannot agree it receives no request, no text and no key.</span></div>
+      </div>
+      <div class="zone external">
+        <p class="label">Unchanged · classical</p>
+        <div class="box"><b>Outside this work</b><span>Server certificates, code signing, third-party clients and one supplier API. Storage is symmetric AES-256 and needed no change.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h3>Decisions that shaped it</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Decision</th><th>Why</th><th>Cost I accepted</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Require the hybrid group, do not merely prefer it</strong></td><td>A preference downgrades silently. A requirement fails the handshake before any application data is written.</td><td>A provider that drops support breaks that route instead of weakening it.</td></tr>
+          <tr><td><strong>Hybrid, not ML-KEM alone</strong></td><td>It is what TLS 1.3 standardised and what servers support today, and the session stays safe if either half holds.</td><td>More complexity than a pure scheme, and a later move to one.</td></tr>
+          <tr><td><strong>One TLS policy in one module</strong></td><td>A test fails if any other module configures TLS, so a second, weaker policy cannot appear unnoticed.</td><td>A new cryptographic library dependency, which I approved explicitly.</td></tr>
+          <tr><td><strong>The signing key lives in hardware behind a fingerprint</strong></td><td>The guard is the key itself, not application code. Agents can ask for a signature and can never give one.</td><td>The platform's own ML-DSA implementation only, and one machine.</td></tr>
+          <tr><td><strong>The cutover is the presence of the new trust anchor</strong></td><td>From that moment every classical approval is refused before its signature is even read. The old anchor is set aside, so an older build can verify nothing.</td><td>No way back without a deliberate, visible act by me.</td></tr>
+          <tr><td><strong>ML-DSA-65 and ML-KEM-768</strong></td><td>ML-KEM-768 is the set in the hybrid group that TLS 1.3 standardises and that the provider endpoints accept. ML-DSA-65 sits at the same NIST security category, 3. Both are approved in the ASD Information Security Manual.</td><td>The manual prefers ML-DSA-87 and ML-KEM-1024. See remaining work.</td></tr>
+          <tr><td><strong>A client requiring a group is not evidence of it</strong></td><td>A route counts as verified only when the group is read from that connection on an installed build.</td><td>Some routes stay labelled "tested" until they are observed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="workflow"><span class="n">05</span>Implemented workflow</h2>
+    <h3>Mission approval, signed with ML-DSA-65</h3>
+    <ol>
+      <li><strong>Key generation.</strong> I create the signing key inside the Secure Enclave. It cannot be exported, and every use needs a fresh fingerprint match from the fingers enrolled at that time.</li>
+      <li><strong>Trust anchor.</strong> The public key is installed where only the machine's administrator can change it. A verifier refuses an anchor that anyone else could write.</li>
+      <li><strong>Statement.</strong> Jarvis prepares one approval for one mission. It binds the mission's contract by digest, its scope, the tools it may use and its expiry. It is single use and names the key by fingerprint.</li>
+      <li><strong>Signing.</strong> I review the statement and confirm with Touch ID. The signature is ML-DSA-65 with a context string, so a signature made for any other purpose does not verify here.</li>
+      <li><strong>Verification, twice.</strong> The host verifies before a separate Execute action. A second, independent verifier checks again before a credential is released to the agent.</li>
+      <li><strong>Audit.</strong> Each release is written to a hash-chained ledger, and the chain is checkpointed with ML-DSA-65 signatures.</li>
+    </ol>
+
+    <div class="redaction" role="note">
+      <p class="tag">🔒 Anti-bypass control: redacted</p>
+      <p>How single use, replay prevention and the binding between an approval and one exact mission are enforced is not published. What they guarantee is described here, and section 06 shows each one refusing an attack.</p>
+    </div>
+
+    <div class="redaction" role="note">
+      <p class="tag">🔒 Secret and credential handling: redacted</p>
+      <p>Where keys, trust anchors and credentials live, which component may read them, and their identifiers are withheld. No key, fingerprint value or signature appears on this page.</p>
+    </div>
+
+    <h3>Transport, with hybrid ML-KEM-768 key establishment</h3>
+    <ul>
+      <li><strong>Where Jarvis is the client.</strong> Requests to hosted model, speech and data providers go through one client configuration that offers TLS 1.3 with X25519MLKEM768 and nothing else. Certificate and hostname checks are unchanged.</li>
+      <li><strong>Where Jarvis is the server.</strong> The link from my phone ends at the desktop app, which accepts only the hybrid group. This became the default after it was verified from three kinds of phone client.</li>
+      <li><strong>When it cannot be agreed.</strong> The request is not sent, and the refusal says what happened and that nothing left the machine.</li>
+    </ul>
+
+    <h3>Where protection ends</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Property</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>Digital signatures on mission approvals and audit checkpoints</td><td><span class="chip demonstrated">Post-quantum</span> ML-DSA-65</td></tr>
+          <tr><td>Key establishment on the routes Jarvis controls</td><td><span class="chip demonstrated">Hybrid post-quantum</span> X25519 with ML-KEM-768</td></tr>
+          <tr><td>Server identity (certificates)</td><td><span class="chip">Classical</span> No public certificate authority issues post-quantum certificates yet.</td></tr>
+          <tr><td>Code signing, local identities, supplier tokens</td><td><span class="chip">Classical</span> Set by platforms and protocols I do not control.</td></tr>
+          <tr><td>Encryption at rest</td><td><span class="chip">Unchanged</span> Symmetric AES-256 with random keys and no public-key wrapping, so there was nothing to migrate.</td></tr>
+          <tr><td>The code a mission produces, and the app build</td><td><span class="chip">Not covered</span> The approval signature authorises a mission. It does not sign its output.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="verification"><span class="n">06</span>Verification</h2>
+    <p>Every claim carries one of three labels, and they are never merged: <strong>merged</strong> to the main branch, <strong>tested in CI</strong>, or <strong>verified on the installed build</strong>.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>7 of 7</b><span>attacks on a signed approval refused by the installed verifier</span></div>
+    <div class="stat"><b>1 mission</b><span>approved, verified twice and executed under ML-DSA-65 on the installed build</span></div>
+    <div class="stat"><b>79 and 0</b><span>phone handshakes that agreed the hybrid group, and that were served classically</span></div>
+    <div class="stat"><b>23 of 23</b><span>requests on one provider route with the hybrid group read from the connection</span></div>
+  </div>
+
+  <div class="prose">
+    <h3>The seven refusals</h3>
+    <p>Run against the installed verifier and the real trust anchor on 6 December 2026, using the approval from the mission that had just run.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Attack</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>The statement is altered after signing</td><td>Refused: <code>approval_signature_invalid</code></td></tr>
+          <tr><td>The mission contract digest is altered</td><td>Refused: <code>approval_signature_invalid</code></td></tr>
+          <tr><td>The approval has expired</td><td>Refused: <code>approval_expired</code></td></tr>
+          <tr><td>A spent approval is replayed</td><td>Refused: <code>approval_already_served</code></td></tr>
+          <tr><td>A valid signature is presented over different bytes</td><td>Refused: <code>approval_signature_invalid</code></td></tr>
+          <tr><td>The mission asks for a tool the approval does not cover</td><td>Refused: <code>approval_tools_exceed_approved</code></td></tr>
+          <tr><td>A classical approval is presented after the cutover</td><td>Refused: <code>classical_approval_after_cutover</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The first run of that drill reported a failure on the replay case. I stopped the acceptance, as the runbook requires. The cause was the drill, which was reading the wrong record of spent approvals. Enforcement was correct. I chose to fix the drill and leave enforcement untouched, a regression test was added that reproduces the failure, and the second run passed all seven.</p>
+
+    <h3>What else was observed on the installed build</h3>
+    <ul>
+      <li><strong>The fingerprint gate.</strong> I cancelled Touch ID on a prepared approval. Nothing was signed, no signature file existed and no audit record was written.</li>
+      <li><strong>Rollback stays closed.</strong> The verifier from before this work, pointed at the real trust anchors, could verify neither an old approval nor a new one.</li>
+      <li><strong>Key rotation.</strong> I retired the key and its anchor, enrolled a new one, and confirmed that the old approval no longer verified and that a new approval was accepted under the new key. An approval naming the retired key was refused in 31 milliseconds, before any fingerprint prompt.</li>
+      <li><strong>Downgrade refusal.</strong> A probe offering only classical X25519 to the phone link was refused at the handshake.</li>
+    </ul>
+
+    <h3>Claim by claim</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Claim</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>ML-DSA-65 signed mission approval, verified at the execution boundary and by a second verifier</td><td><span class="chip demonstrated">Verified on the installed build</span></td></tr>
+          <tr><td>ML-DSA-65 signed audit checkpoints</td><td><span class="chip demonstrated">Verified on the installed build</span> Rotation of the checkpoint key is tested in CI only.</td></tr>
+          <tr><td>Hybrid key establishment on the phone link, one hosted model route and one data route</td><td><span class="chip demonstrated">Verified on the installed build</span> Group read from the connections.</td></tr>
+          <tr><td>Hybrid key establishment on the agent runtime's model calls</td><td><span class="chip measured">Required and working</span> The negotiated group has not yet been read from that connection.</td></tr>
+          <tr><td>Hybrid key establishment on speech and billing requests</td><td><span class="chip measured">Merged and tested in CI</span> Not yet observed on an installed build.</td></tr>
+          <tr><td>Whole-platform post-quantum protection</td><td><span class="chip">Not claimed</span></td></tr>
+          <tr><td>FIPS 140-3 validated cryptographic modules</td><td><span class="chip">Not claimed</span> The algorithms are those specified in FIPS 203 and FIPS 204. Module validation was not established.</td></tr>
+          <tr><td>ASD Information Security Manual compliance</td><td><span class="chip">Not claimed</span> No assessment was done.</td></tr>
+          <tr><td>Performance figures</td><td><span class="chip">Not claimed</span> There is no repeatable benchmark yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>In CI</h3>
+    <p>The approval boundary has its own suite that compiles the real verifier and attacks it with real ML-DSA-65 keys: tampering, expiry, replay of an identifier and of a nonce, a disallowed tool, a key that is not in the anchor, a wrong or missing context string, and an anchor that someone other than the administrator can write. The transport module has tests that a client requiring the hybrid group sends nothing to a classical-only server, and that certificate and hostname checks are preserved. On the approval boundary, each guard was removed in turn to prove that a test fails without it. On 10 December 2026 the 85 approval, installer and evidence tests passed again on the current main branch, inside a full CI run on a self-hosted macOS runner.</p>
+
+    <h3>Reproduce the public part yourself</h3>
+    <p>Whether a public endpoint agrees the hybrid group can be checked by anyone with OpenSSL 3.5 or later:</p>
+    <p><code>openssl s_client -connect &lt;host&gt;:443 -tls1_3 -groups X25519MLKEM768</code></p>
+    <p>I ran this on 10 December 2026 against four public APIs that Jarvis depends on. Three agreed <code>X25519MLKEM768</code> and one refused the handshake. The three also accepted a classical-only offer, which is why the requirement has to be enforced by my client and cannot be left to the provider.</p>
+
+    <h3>How evidence is kept honest</h3>
+    <p>Jarvis shows this work in a read-only view with four capabilities, five states and no score. An observation counts only on the build it was made on. It carries forward to a later build only when a digest shows that the code it covers is unchanged, and only for 45 days. In a comprehension check of that view, "verified" was read as "checked at some point", so the wording was changed to say plainly what was seen on an earlier build.</p>
+
+    <h2 id="remaining"><span class="n">07</span>Remaining work</h2>
+    <ul>
+      <li><strong>Larger parameter sets.</strong> The ASD Information Security Manual (December 2026) approves ML-DSA-65 and ML-KEM-768, prefers ML-DSA-87 and ML-KEM-1024, and will not approve the smaller sets beyond 2030. Moving up is a planned change to the approval format and another cutover. The platform's cryptographic library already includes ML-DSA-87, untested here. Key establishment waits on servers: on 10 December 2026 the provider endpoints tested refused a hybrid group built on ML-KEM-1024.</li>
+      <li><strong>Hybrid is a transition choice.</strong> The same manual does not recommend hybrid schemes, though it permits them when one component is an approved algorithm. I chose hybrid because it is what TLS 1.3 standardised and what servers support. A pure scheme is the destination.</li>
+      <li><strong>Server identity is classical</strong> until post-quantum certificates exist in the public certificate system.</li>
+      <li><strong>Routes not yet observed.</strong> Two provider routes are merged and tested but not yet observed on an installed build, and one has no direct reading of its negotiated group.</li>
+      <li><strong>Suppliers.</strong> One supplier API refuses the hybrid group, and third-party clients negotiate for themselves. Each is in a dependency register with an interim control and a review date.</li>
+      <li><strong>Signatures over outputs.</strong> There is no post-quantum signature over build artifacts or the main evidence ledger. That design exists and is not built.</li>
+      <li><strong>Trusted display.</strong> A process running as me could raise its own fingerprint prompt with its own wording. What is displayed is what is signed only inside the administrator-installed signer.</li>
+      <li><strong>Independent verification.</strong> Observations were made by me working with an AI agent, on one machine. No third party has reviewed them.</li>
+      <li><strong>Benchmarks.</strong> Signing, verification and handshake cost have not been measured repeatably.</li>
+    </ul>
+
+    <h2 id="standards"><span class="n">08</span>Standards and references</h2>
+    <ul>
+      <li><a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204, Module-Lattice-Based Digital Signature Standard</a> (ML-DSA)</li>
+      <li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a> (ML-KEM)</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024, Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3</a> (X25519MLKEM768)</li>
+      <li><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards</a></li>
+      <li><a href="https://www.cyber.gov.au/ism/latest/guidelines-for-cryptography">ASD Information Security Manual, Guidelines for cryptography</a> (read at the December 2026 edition)</li>
+      <li><a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD, Planning for post-quantum cryptography</a></li>
+    </ul>
+    <p class="small muted">Jarvis is a personal project, built outside work hours on my own equipment. It contains no employer data, configuration or intellectual property.</p>
+
+    <div class="next">
+      <a href="../information-protection/">← Governed AI sensitivity labelling</a>
+      <a href="../../research/">Next: Research and experiments →</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 David Nealon. Written and built by me. This site uses no JavaScript, no cookies, no analytics and no third-party requests.</p>
+    <p><a href="../../disclosure/">What this site deliberately does not publish, and why</a></p>
+  </div>
+</footer>
+</body>
+</html>
