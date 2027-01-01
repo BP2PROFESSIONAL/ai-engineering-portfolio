@@ -71,6 +71,15 @@ On Jarvis, ML-DSA-65 digital signatures (NIST FIPS 204) from a hardware key now 
 - **Result:** on 6 December 2026 one mission was approved, verified twice and executed under the new signature on the installed build. **Seven of seven** attacks on that approval were refused: tampering, expiry, replay, a disallowed tool and a classical approval after the cutover among them. The hybrid group was read from live connections, with **79** phone handshakes agreed and **none** served classically.
 - **Limits, stated:** server identity, code signing and third-party clients are still classical. No FIPS validation, ASD ISM compliance or whole-platform protection is claimed.
 
+### 5. [Scaling AI-enabled software delivery without compromising assurance](case-studies/governed-ci-delivery.md)
+
+`✅ MEASURED IN AN INDEPENDENT LAB`
+
+A STAR case study from my Independent AI Engineering and Governance Lab: from M1 development and regression-testing constraints, through an M5 migration, to governed CI/CD delivery orchestration, post-quantum readiness for encrypted external storage and evidence-led optimisation.
+
+- **Result:** 710 merged pull requests through 1 January 2027; 20,210 passing tests in a 31 December full validation; 45.3% lower median validation worker time on comparable workloads; 35% lower observed median PR-to-merge time in the late December comparison.
+- **Limits:** non-identical benchmark commits, different workload cohorts, unresolved long-tail and retry issues; risk-based selection stayed in shadow. The lab is not an enterprise production deployment.
+
 ### Research and experiments
 
 [Twelve findings](RESEARCH.md), each labelled measured finding, experiment, proposal or hypothesis, and each with its limits. They include a prompt-injection detector that caught **1 of 27** held-out attacks (which is why nothing relies on it), a hybrid retriever that lost to plain vector search, and a small model that stopped abstaining once it was asked what something *is* rather than whether it is *allowed*.
@@ -92,7 +101,7 @@ On Jarvis, ML-DSA-65 digital signatures (NIST FIPS 204) from a hardware key now 
 
 | Path | What it is |
 | --- | --- |
-| [`case-studies/`](case-studies/) | Text editions of the four case studies |
+| [`case-studies/`](case-studies/) | Text editions of the five case studies |
 | [`RESEARCH.md`](RESEARCH.md) | Research findings and experiments |
 | [`DISCLOSURE.md`](DISCLOSURE.md) | The publication model and redaction policy this showcase follows |
 | [`site/`](site/) | Source of the portfolio website: static HTML and CSS, no JavaScript, no third-party requests |

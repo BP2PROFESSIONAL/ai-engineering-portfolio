@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Scaling AI-enabled software delivery without compromising assurance | David Nealon</title>
+<meta name="description" content="I began with an M1 laptop and basic CI, then hit the limits of regression testing, storage and parallel development. An M5 upgrade improved execution times, but the next bottleneck was the delivery architecture. This is how I moved from reactive troubleshooting to governed, evidence-driven delivery. Post-quantum readiness and encrypted external storage were part of the infrastructure security strategy.">
+<meta name="author" content="David Nealon">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bp2professional.github.io/ai-engineering-portfolio/work/governed-ci-delivery/">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../">David Nealon <span>AI product, governance &amp; engineering</span></a>
+    <nav class="site" aria-label="Main">
+      <ul>
+        <li><a href="../../#work" aria-current="page">Work</a></li>
+        <li><a href="../../research/">Research</a></li>
+        <li><a href="../../disclosure/">Disclosure policy</a></li>
+        <li><a href="../../#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap study">
+  <div class="study-head prose">
+    <p class="eyebrow">Case study 5 of 5 · Independent AI Engineering and Governance Lab</p>
+    <h1>Scaling AI-enabled software delivery without compromising assurance</h1>
+    <p class="lede">I began with an M1 laptop and basic CI, then hit the limits of regression testing, storage and parallel development. An M5 upgrade improved execution times, but the next bottleneck was the delivery architecture. This is how I moved from reactive troubleshooting to governed, evidence-driven delivery. Post-quantum readiness and encrypted external storage were part of the infrastructure security strategy.</p>
+    <ul class="chips" aria-label="Status"><li class="chip demonstrated">Measured in an independent lab</li><li class="chip">Ongoing optimisation</li></ul>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>710</b><span>Pull requests merged, July 2026 to 1 January 2027</span></div>
+    <div class="stat"><b>20,210</b><span>Passing tests in a 31 December full validation</span></div>
+    <div class="stat"><b>45.3%</b><span>Median validation worker time reduction, comparable workloads</span></div>
+    <div class="stat"><b>35%</b><span>Observed median PR-to-merge reduction in late December</span></div>
+  </div>
+  <div class="facts"><div><b>My role</b><span>Independent lab owner and product/architecture decision-maker; I set scope, acceptance criteria and approvals. AI engineering agents assisted with implementation and testing.</span></div><div><b>Timeframe</b><span>July 2026 to 1 January 2027</span></div><div><b>Stack</b><span>GitHub Actions, TypeScript, Rust, Playwright, macOS and virtualised CI</span></div><div><b>Status</b><span>Measured outcomes in an independent lab; optimisation and assurance work continues.</span></div></div>
+  <nav class="toc" aria-label="On this page"><ol><li><a href="#situation">Situation</a></li><li><a href="#task">Task</a></li><li><a href="#action">Action</a></li><li><a href="#result">Result</a></li><li><a href="#benchmarks">Measured hardware benchmark</a></li><li><a href="#process">Measured delivery process comparison</a></li><li><a href="#timeline">Delivery timeline</a></li><li><a href="#throughput">Monthly delivery throughput</a></li><li><a href="#decisions">Architectural decisions and enterprise relevance</a></li><li><a href="#evidence">Evidence and limitations</a></li></ol></nav>
+  <div class="prose">
+    <h2 id="situation">Situation</h2>
+    <p>In July 2026 I established an Independent AI Engineering and Governance Lab to investigate AI-assisted software engineering, enterprise AI governance, cybersecurity and automated assurance in a controlled environment. I began on an M1 MacBook Pro with 16 GB of memory, using AI coding agents to deliver software and gradually expanding automated regression coverage.</p>
+    <p>As the rate of change increased, independent validation became the limiting factor. Hosted CI reached its budget, test execution times grew, storage pressure blocked builds, and parallel agent sessions competed with the runner. The limiting factor was no longer how quickly AI could generate code, but how quickly I could safely validate, approve and integrate it.</p>
+    <h2 id="task">Task</h2>
+    <p>I set out to scale concurrent AI-assisted development while preserving traceable requirements, independent validation, regression protection, security isolation, human approval, predictable capacity and sustainable costs. I did not want higher delivery volume to come from removing controls or counting untested work as successful. This is my own laboratory, not an enterprise production deployment or a claim of regulatory compliance.</p>
+    <h2 id="action">Action</h2>
+    <p>First I established independent CI on pull requests and main, with pinned third-party actions and automated type checking, unit and native testing; browser regression testing followed. AI agents were no longer the sole source of validation claims.</p>
+    <p>When hosted compute reached its budget, I moved appropriate routine workloads to a self-hosted macOS runner in stages. Comparison runs, deliberate failure tests and migration gates were used before switching workloads. GitHub continued to orchestrate pull requests and checks.</p>
+    <p>Regression growth and parallel builds exposed disk and memory pressure. I introduced proactive capacity admission, workload accounting, storage lifecycle management and diagnostic telemetry rather than relying on repeated manual cleanup. One September incident saw three pull requests blocked before code was evaluated.</p>
+    <p>I invested in an M5 Pro with 48 GB memory and measured the improvement against the M1. I compared execution alternatives and retained virtualised CI isolation because greater performance was not a sufficient reason to accept weaker security boundaries. Formal cutover acceptance and runner availability improvements followed.</p>
+    <h3>Post-Quantum Readiness and secure external storage</h3>
+    <p>I also personally implemented encrypted storage on the external 8 TB SSD using VeraCrypt, with AES-256 in XTS mode as recorded in my configuration notes. This formed the data-at-rest component of my post-quantum readiness strategy: 256-bit symmetric encryption provides a substantial security margin against known quantum key-search techniques. I treated storage expansion as a security architecture decision as well as a capacity decision, rather than adding unencrypted capacity.</p>
+    <p>The M5 addressed compute constraints but not delivery coordination. By December, I was investigating duplicated validation, stale branches, dependency contention and unnecessary runner waits. I introduced coordinated heavyweight execution, isolated development workstreams, branch freshness checks, exact-tree evidence reuse, a consolidated CI worker and delivery queue visibility. Parallel development could continue while validation was coordinated against finite capacity.</p>
+    <p>Finally, I examined risk-based test selection in shadow mode. Historical replay, real deliveries and deliberately seeded regressions informed a recommendation not to activate selection: its projected benefit was too small for the available evidence. Independent full validation remained in place. I also began distinguishing genuinely avoided hosted compute from duplicate and trial jobs, rather than claiming a saving without reconciliation.</p>
+</div>
+  <ol class="flow" aria-label="Architecture evolution">
+    <li><b>Independent CI</b><span>Build and validate separately from agent self-reports.</span></li>
+    <li><b>Self-hosted execution</b><span>Stage the cost-driven migration.</span></li>
+    <li><b>Capacity and isolation</b><span>Upgrade hardware and retain separation.</span></li>
+    <li><b>Governed delivery</b><span>Coordinate parallel work, freshness and validation.</span></li>
+    <li><b>Evaluation</b><span>Measure benefit and keep full validation where justified.</span></li>
+  </ol>
+  <div class="prose">
+    <h2 id="result">Result</h2>
+    <p>The M5 improved median validation worker execution time by 45.3% on comparable workloads. The equivalent browser worker improved by 30.8%. Late December process improvements coincided with median pull request-to-merge time falling from 48 to 31 minutes and local heavy-validation time per merge falling from approximately 52 to 23 minutes.</p>
+    <p>Across the lab repository, 722 pull requests were created and 710 merged between July 2026 and 1 January 2027. December accounted for 235 created and 233 merged. A documented full validation on 31 December recorded 16,747 unit, 2,848 native and 615 browser tests passing, or 20,210 passing tests. Skipped and ignored tests are not included.</p>
+    <p>The results are not universal: median individual CI validation time rose slightly; long-tail PR-to-merge time worsened; and browser retries increased in the late December comparison. These are areas for further engineering, not hidden exceptions. The measured results establish improved throughput and less repeated work in the observed periods, not a causal guarantee or a quality measure based solely on PR counts.</p>
+    <h2 id="benchmarks">Measured hardware benchmark</h2>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Reduction</th></tr></thead><tbody><tr><td>Validation worker median</td><td>677 s</td><td>370 s</td><td>45.3%</td></tr><tr><td>Browser worker median</td><td>250 s</td><td>173 s</td><td>30.8%</td></tr><tr><td>Unit test step median</td><td>264 s</td><td>154 s</td><td>41.7%</td></tr><tr><td>Native test step median</td><td>139 s</td><td>83 s</td><td>40.3%</td></tr><tr><td>Browser test step median</td><td>177 s</td><td>107 s</td><td>39.5%</td></tr></tbody></table></div>
+    <h2 id="process">Measured delivery process comparison</h2>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><td>Median PR-to-merge</td><td>48 min</td><td>31 min</td></tr><tr><td>Runner minutes per merge</td><td>26.5</td><td>22.7</td></tr><tr><td>Median CI validations per merge</td><td>1.5</td><td>1.0</td></tr><tr><td>Local full validations per merge</td><td>About 3.8</td><td>About 1.8</td></tr><tr><td>Local heavy-validation minutes per merge</td><td>About 52</td><td>About 23</td></tr><tr><td>Runner time in cancelled runs</td><td>7%</td><td>2%</td></tr><tr><td>Median individual passing CI validation</td><td>18.8 min</td><td>19.3 min</td></tr><tr><td>PR-to-merge 95th percentile</td><td>207 min</td><td>436 min</td></tr><tr><td>PR runs needing browser retry</td><td>5% (4/77)</td><td>43% (23/54)</td></tr></tbody></table></div>
+    <h2 id="timeline">Delivery timeline</h2>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Period</th><th scope="col">Engineering milestone</th><th scope="col">Evidence status</th></tr></thead><tbody><tr><td>July 2026</td><td>M1 development foundations</td><td>Recorded</td></tr><tr><td>6 August</td><td>Independent CI and immutable action references</td><td>Delivered</td></tr><tr><td>21-29 August</td><td>Isolated self-hosted runner and staged browser/native validation migration</td><td>Delivered</td></tr><tr><td>31 August-3 September</td><td>Regression safety-net design and recovery baseline</td><td>Baseline delivered; programme ongoing</td></tr><tr><td>14-28 September</td><td>Disk admission, recovery, test reliability and duplicate validation investigation</td><td>Implemented controls; further work tracked</td></tr><tr><td>October</td><td>Merge-gate governance, comparative load investigation and M1-to-M5 migration</td><td>Delivered in stages</td></tr><tr><td>12-14 November</td><td>Formal cutover acceptance, architectural comparison and VM lifecycle work</td><td>Cutover accepted; availability improvements ongoing</td></tr><tr><td>8-24 December</td><td>Storage lifecycle, dependency isolation and CI coordination</td><td>Implemented increments; remaining work tracked</td></tr><tr><td>9 December</td><td>Personally configured 8 TB VeraCrypt encrypted storage for post-quantum readiness</td><td>Owner-reported AES-256-XTS configuration</td></tr><tr><td>25-31 December</td><td>Freshness controls, validation rework measurement and risk-based test selection</td><td>Freshness delivered; selection in shadow</td></tr><tr><td>1 January 2027</td><td>Continued operational optimisation and evidence collection</td><td>Ongoing</td></tr></tbody></table></div>
+    <h2 id="throughput">Monthly delivery throughput</h2>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">PRs created</th><th scope="col">PRs merged</th></tr></thead><tbody><tr><td>July 2026</td><td>16</td><td>15</td></tr><tr><td>August</td><td>209</td><td>204</td></tr><tr><td>September</td><td>91</td><td>88</td></tr><tr><td>October</td><td>59</td><td>57</td></tr><tr><td>November</td><td>109</td><td>109</td></tr><tr><td>December</td><td>235</td><td>233</td></tr><tr><td>January (day 1)</td><td>3</td><td>4</td></tr><tr><td>Total</td><td>722</td><td>710</td></tr></tbody></table></div>
+    <h2 id="decisions">Architectural decisions and enterprise relevance</h2>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Decision</th><th scope="col">Enterprise relevance</th></tr></thead><tbody><tr><td>Isolate execution rather than prioritise speed alone</td><td>Security-by-design and technology risk</td></tr><tr><td>Design 8 TB encrypted storage for post-quantum readiness</td><td>Cryptographic risk management and data-at-rest protection</td></tr><tr><td>Use proactive capacity admission and resource accounting</td><td>Operational resilience and preventative controls</td></tr><tr><td>Separate independent validation from author-reported success</td><td>Assurance and accountability</td></tr><tr><td>Bind evidence to the validated candidate</td><td>Evidence integrity and traceability</td></tr><tr><td>Coordinate concurrent agents and finite validation capacity</td><td>Governed AI delivery and platform engineering</td></tr><tr><td>Retain full coverage when selection lacks value</td><td>Risk-adjusted decision-making and evaluation engineering</td></tr><tr><td>Distinguish actual from projected savings</td><td>FinOps and transparent reporting</td></tr></tbody></table></div>
+    <h2 id="evidence">Evidence and limitations</h2>
+    <ul><li>Measured M1 versus M5: comparable workloads, not identical commits; the unit suites differed by approximately 1%. Successful worker medians were based on 25 M1 and 15 M5 jobs; browser medians on 39 M1 and 17 M5 jobs. Historical CI job analysis covered 1,635 self-hosted jobs from August to November.</li><li>In the 11-29 December investigation, 74 of 407 pull-request runs, 1,171 of 4,097 runner minutes (28.6%), repeated validation following branch updates with no new substantive branch work. Rework is measured time, not a claim that all such validation was avoidable.</li><li>Process comparisons cover 19-25 December versus 26-30 December, with some narrower measurement windows; the local baseline was an approximate reading on 29 December, the later local data covered 29-31 December. Several changes landed together and the workloads differ. These figures describe observed cohorts, not isolated causal effects.</li><li>The shadow-mode browser selector projected only 2-3% of total job time saved across the observed workload; unit savings were about 0.2% of test time, and the native selector omitted nothing. The later real-run sample had limited failure evidence. No selection savings are claimed because it was not activated.</li><li>Monthly counts are authored pull requests and merged pull requests by Melbourne calendar date for the lab repository. The January count is a snapshot on 1 January 2027. Counts measure activity and throughput, not code quality or equivalent developer-years.</li><li>Post-quantum readiness is scoped to the storage encryption design. VeraCrypt supports AES-256-XTS; the configuration is owner-reported and has not been independently re-inspected for this case study. This is not a claim of quantum-proof hardware, formal certification, or protection of mounted data, endpoints or all public-key cryptography. See <a href="https://veracrypt.io/en/AES.html">VeraCrypt AES documentation</a> and <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar3.ipd.pdf">NIST discussion of continued AES use</a>, Appendix A (initial public draft).</li><li>The underlying dated GitHub Actions records, architecture benchmark, regression reports and issue history remain private. Internal ticket identifiers, operational configurations and implementation details are intentionally withheld from the public portfolio. A private evidence register can support interview discussions subject to appropriate disclosure.</li></ul>
+    <div class="redaction" role="note"><p class="tag">🔒 Security redaction: implementation detail intentionally withheld</p><p>The source repositories and internal issue history stay private. <a href="../../disclosure/">See the disclosure policy.</a></p></div>
+    <h2 id="reflection">Reflection</h2><p>The main lesson is that scaling AI-enabled engineering is not primarily about generating more code. It is about increasing the capacity to safely validate, govern and integrate change. A hardware upgrade removes one constraint; measurement reveals the next. Architecture, control design and evaluation engineering are what make the improvement sustainable.</p><p><a href="../../#work">Return to selected work</a></p>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 David Nealon. Written and built by me. This site uses no JavaScript, no cookies, no analytics and no third-party requests.</p>
+    <p><a href="../../disclosure/">What this site deliberately does not publish, and why</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -6,6 +6,7 @@ DISCLOSURE.md
 README.md
 RESEARCH.md
 case-studies/airlock.md
+case-studies/governed-ci-delivery.md
 case-studies/information-protection.md
 case-studies/jarvis.md
 case-studies/post-quantum-cryptography.md
@@ -16,6 +17,7 @@ site/disclosure/index.html
 site/index.html
 site/research/index.html
 site/work/airlock/index.html
+site/work/governed-ci-delivery/index.html
 site/work/information-protection/index.html
 site/work/jarvis/index.html
 site/work/post-quantum-cryptography/index.html
