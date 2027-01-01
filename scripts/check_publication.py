@@ -12,6 +12,12 @@ Fails (exit 1) if:
   * the private deny-list is not loaded, unless --generic-only says explicitly that this
     is public CI, where the list cannot exist (the output then says so).
 
+A deny-list match can be excepted only by private-exceptions.txt, kept beside the private
+deny-list. Each line names one entry, one file and one exact line of text (the first two
+texts as SHA-256) and gives a reason. Nothing else is excepted: the same entry on any other
+line or in any other file still fails, and so does the excepted line once it changes by one
+character. A malformed or unused exception fails the check.
+
 The patterns are proven able to fire on every run (a positive control built in memory),
 so a silent scan is never mistaken for a clean one.
 
@@ -21,6 +27,7 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import struct
@@ -135,7 +142,35 @@ def private_literals() -> list[str]:
     return [l.strip() for l in lines if l.strip() and not l.startswith("#")]
 
 
-def scan_text(label: str, text: str, literals: list[str]) -> list[str]:
+EXCEPTION_LINE = re.compile(r"([0-9a-f]{64}) ([0-9a-f]{64}) (\S+) # (\S.*)")
+
+
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def private_exceptions(literals: list[str]) -> tuple[dict[tuple[str, str, str], bool], list[str]]:
+    """Read the reviewed exceptions: (entry, file, exact line) -> whether it has been used."""
+    source = os.environ.get("PORTFOLIO_PRIVATE_DENYLIST")
+    path = Path(source).expanduser().with_name("private-exceptions.txt") if source else None
+    if not literals or path is None or not path.exists():
+        return {}, []
+    known, exceptions, problems = {sha256(lit) for lit in literals}, {}, []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        m = EXCEPTION_LINE.fullmatch(line)
+        if not m:
+            problems.append(f"private exception on line {n}: malformed, or has no reason")
+        elif m.group(1) not in known:
+            problems.append(f"private exception on line {n}: its entry is not on the deny-list")
+        else:
+            exceptions[(m.group(1), m.group(3), m.group(2))] = False
+    return exceptions, problems
+
+
+def scan_text(label: str, text: str, literals: list[str],
+              exceptions: dict[tuple[str, str, str], bool] | None = None) -> list[str]:
     problems = []
     for name, pattern in PATTERNS.items():
         if label in PATTERN_SOURCES:
@@ -145,12 +180,18 @@ def scan_text(label: str, text: str, literals: list[str]) -> list[str]:
                 continue
             line = text.count("\n", 0, m.start()) + 1
             problems.append(f"{label}:{line}: {name}")
-    lower = text.lower()
+    lines = text.split("\n")
+    lowered = [line.lower() for line in lines]
     for i, lit in enumerate(literals):
-        if lit.lower() in lower:
-            line = text.count("\n", 0, lower.index(lit.lower())) + 1
+        for n, line in enumerate(lowered):
+            if lit.lower() not in line:
+                continue
+            key = (sha256(lit), label, sha256(lines[n]))
+            if exceptions and key in exceptions:
+                exceptions[key] = True
+                continue
             # Never print the literal itself: it is private by definition.
-            problems.append(f"{label}:{line}: private deny-list entry #{i + 1}")
+            problems.append(f"{label}:{n + 1}: private deny-list entry #{i + 1}")
     return problems
 
 
@@ -167,13 +208,14 @@ def scan_png(label: str, data: bytes) -> list[str]:
     return problems
 
 
-def check_blob(label: str, data: bytes, literals: list[str]) -> list[str]:
+def check_blob(label: str, data: bytes, literals: list[str],
+               exceptions: dict[tuple[str, str, str], bool] | None = None) -> list[str]:
     if label.endswith(".png"):
         return scan_png(label, data)
     if Path(label).suffix.lower() not in TEXT_SUFFIXES:
         return [f"{label}: unexpected file type"]
     try:
-        return scan_text(label, data.decode("utf-8"), literals)
+        return scan_text(label, data.decode("utf-8"), literals, exceptions)
     except UnicodeDecodeError:
         return [f"{label}: not UTF-8 text"]
 
@@ -207,16 +249,24 @@ def main() -> int:
         if not scan_text("control", f"planted {lit} sample", [lit]):
             problems.append(f"positive control: private deny-list entry #{i + 1} did not fire")
 
+    exceptions, exception_problems = private_exceptions(literals)
+    problems += exception_problems
+    for i, lit in enumerate(literals):
+        # Positive control for the exceptions: the entry must still be found in the excepted file.
+        for entry, label, _ in exceptions:
+            if entry == sha256(lit) and not scan_text(label, f"planted {lit} sample", [lit], exceptions):
+                problems.append(f"positive control: excepted deny-list entry #{i + 1} did not fire")
+
     allow, present = load_allowlist(), present_files()
     problems += [f"{f}: present but not in ALLOWLIST.txt" for f in sorted(present - allow)]
     problems += [f"{f}: in ALLOWLIST.txt but missing" for f in sorted(allow - present)]
 
     for f in sorted(present & allow):
-        problems += check_blob(f, (ROOT / f).read_bytes(), literals)
+        problems += check_blob(f, (ROOT / f).read_bytes(), literals, exceptions)
 
     if "--history" in sys.argv:
         for label, data in history_blobs():
-            problems += [f"history {p}" for p in check_blob(label.split("@")[0], data, literals)]
+            problems += [f"history {p}" for p in check_blob(label.split("@")[0], data, literals, exceptions)]
         msgs = subprocess.run(["git", "log", "--all", "--format=%an <%ae>%n%cn <%ce>%n%B"],
                               cwd=ROOT, capture_output=True, text=True, check=True).stdout
         problems += [f"commit metadata: {p}" for p in scan_text("git-log", msgs, literals)
@@ -226,9 +276,14 @@ def main() -> int:
         for email in set(idents):
             if not (email.endswith("@users.noreply.github.com") or email == "noreply@github.com"):
                 problems.append("commit metadata: an author or committer email is not a GitHub noreply address")
+        # Only a history scan sees every version, so only then is an unused exception certain.
+        unused = sum(1 for used in exceptions.values() if not used)
+        if unused:
+            problems.append(f"{unused} private exception(s) matched nothing: remove them")
 
     mode = "working tree + full history" if "--history" in sys.argv else "working tree"
-    private = (f", {len(literals)} private literals, each proven able to fire" if literals
+    private = (f", {len(literals)} private literals, each proven able to fire, "
+               f"{sum(exceptions.values())} exact-line exception(s) used" if literals
                else ", GENERIC PATTERNS ONLY: private deny-list not loaded (public CI)")
     if problems:
         print(f"PUBLICATION CHECK FAILED ({mode}{private}): {len(problems)} problem(s)")

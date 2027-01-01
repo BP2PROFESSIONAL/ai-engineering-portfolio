@@ -10,6 +10,7 @@ case-studies/information-protection.md
 case-studies/jarvis.md
 case-studies/post-quantum-cryptography.md
 scripts/check_publication.py
+scripts/test_check_publication.py
 site/assets/site.css
 site/disclosure/index.html
 site/index.html
